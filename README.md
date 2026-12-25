@@ -11,8 +11,8 @@ A Flutter toolchain for building and running Flutter apps on **Apple Watch (watc
 ## Current version
 
 - flutter-watchos: `0.2.0`
-- Flutter SDK: `3.50.0` (`ab2912035e160d9cad6306df307576da6128ebdb`)
-- watchOS engine artifacts: `engine-5ecdacd5012d`
+- Flutter SDK: `3.50.4` (`fd84ba6db81a704a5cc59ea539c3ecc244c930b3`)
+- watchOS engine artifacts: `engine-2fd34b3be412`
 
 ## Installation
 
