@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.1
+
+flutter-watchos moves to Flutter 3.50.4 and Dart 3.14.4, with a new engine,
+`engine-2fd34b3be412`, so `flutter-watchos upgrade` downloads the Flutter SDK
+and the engine. Commands keep the options and behaviour of 0.2.0. These fixes
+come from Flutter and Dart and can reach a watch app or its tools:
+
+- **Profile and release builds.** The Dart compiler no longer crashes when a
+  `final` local assigned in a pattern `switch` is captured by a closure.
+
+- **Accessibility.** A `Slider`, or another widget built on `OverlayPortal`,
+  inside a pushed route or a dialog no longer leaves orphaned nodes in the
+  accessibility tree.
+
+- **`gen-l10n`** imports the delegates of `material_ui` or `cupertino_ui` in
+  an app that uses those packages.
+
+- **`test`** skips the `._*_test.dart` files macOS writes on some external
+  disks, and names a test file that is not valid UTF-8 instead of crashing.
+
+- **`pub`** commands that ask a question, such as `pub cache clean`, wait for
+  the answer instead of hanging.
+
 ## 0.2.0
 
 flutter-watchos moves to Flutter 3.50.0 and Dart 3.14.0, with a new engine,

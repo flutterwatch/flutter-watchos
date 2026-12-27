@@ -10,9 +10,9 @@ A Flutter toolchain for building and running Flutter apps on **Apple Watch (watc
 
 ## Current version
 
-- flutter-watchos: `0.2.0`
-- Flutter SDK: `3.50.0` (`ab2912035e160d9cad6306df307576da6128ebdb`)
-- watchOS engine artifacts: `engine-5ecdacd5012d`
+- flutter-watchos: `0.2.1`
+- Flutter SDK: `3.50.4` (`fd84ba6db81a704a5cc59ea539c3ecc244c930b3`)
+- watchOS engine artifacts: `engine-2fd34b3be412`
 
 ## Installation
 
@@ -156,6 +156,8 @@ if (FlutterWatchosPlatform.isAppleMobile) {// iPhone, iPad, OR Apple Watch
 Text input (the system keyboard), Digital Crown scrolling and haptics, and app-lifecycle events (`WidgetsBindingObserver`) are all supported.
 
 Apps render with **Impeller on Metal**, the same renderer Flutter uses on iOS — no opt-in required. If a watch cannot open a Metal device the engine falls back to Skia's software rasterizer on its own, and an app can ask for that path explicitly with `FLTEnableImpeller` set to `false` in `watchos/Runner/Info.plist`.
+
+**Metal and App Review.** The Metal framework is present on the watch, but the watchOS SDK does not declare it, so by the SDK's definition it is not a public API on watchOS, and App Store Review Guideline 2.5.1 asks apps to use public APIs only. Apps that render this way have been approved, including one whose review notes described the architecture and the Metal import. That is not a guarantee: each submission is judged on its own, and the decision to ship, and with which renderer, is yours. If this is a concern, use the software rasterizer (`FLTEnableImpeller` set to `false`): the engine then makes no Metal calls. There is one engine build for both paths, so the binary still carries a weak reference to the framework. See [Publishing](doc/publish-app.md#metal-and-app-review).
 
 Each frame reaches the screen as an image the engine hands to SwiftUI. An **experimental** zero-copy alternative shows the engine's render target directly through a SceneKit material (`FlutterWatchOSPresent` set to `texture` in `Info.plist`, or `FLUTTER_WATCHOS_PRESENT=texture` in the environment for a `run`). It covers frames with platform views too. It is off by default and untested with App Review; on a Series 10 it cut raster time by about two thirds for frames without platform views. Treat it as something to evaluate, not to ship.
 
