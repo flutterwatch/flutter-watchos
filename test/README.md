@@ -49,7 +49,7 @@ test/
 │       ├── test_command_test.dart       # test runs the watch tooling check first
 │       ├── unknown_command_test.dart    # the usage hint names flutter-watchos
 │       ├── watchos_upload_test.dart     # upload help, altool arguments, .ipa lookup
-│       └── wrapper_test.dart            # bin/ wrapper: proxy_root links, progress on stderr
+│       └── wrapper_test.dart            # bin/ wrapper: the Flutter download, proxy_root links, progress on stderr
 └── general/               # One file per lib area
     │  Engine download, access and account
     ├── watchos_artifact_api_contract_test.dart  # the CLI against data/artifact_api_contract.json

@@ -43,6 +43,26 @@ function tool_revision() {
   )
 }
 
+# Prints the tag Flutter reads its version from when commit $1 is checked out:
+# the one at that commit or, for a commit between two releases, the newest.
+# With neither, Flutter calls itself 0.0.0-unknown, and pub refuses every
+# package that asks for a Flutter version.
+function flutter_tag() {
+  local tags commit ref tag
+  # In version order, so without a match the loop ends at the newest. An
+  # annotated tag has a second line, `<tag>^{}`, with the commit it points at.
+  # From /, because ls-remote goes by the settings of the repository it is run
+  # in, and that is the user's app.
+  tags="$(git -C / ls-remote --tags --sort=v:refname "$FLUTTER_REPO" '[0-9]*.*.*')" || return 1
+  while read -r commit ref; do
+    tag="${ref#refs/tags/}"
+    if [[ "$commit" == "$1" ]]; then
+      break
+    fi
+  done <<< "$tags"
+  echo "${tag%^\{\}}"
+}
+
 function update_flutter() {
   if [[ -e "$FLUTTER_DIR" && ! -d "$FLUTTER_DIR/.git" ]]; then
     >&2 echo "$FLUTTER_DIR is not a git directory. Remove it and try again."
@@ -52,11 +72,19 @@ function update_flutter() {
   # bin/internal/flutter.version pins the Flutter SDK to a single commit
   # SHA — the whole file is the revision.
   local version="$(cat "$ROOT_DIR/bin/internal/flutter.version" | tr -d '[:space:]')"
+  local tag
 
   if [[ ! -d "$FLUTTER_DIR" ]]; then
     >&2 echo "Setting up flutter-watchos (first run)..."
     >&2 echo "Downloading Flutter SDK source..."
-    git clone --depth=1 --quiet "$FLUTTER_REPO" "$FLUTTER_DIR"
+    # Only that tag: every other one, and the default branch, would bring a
+    # source tree of its own.
+    tag="$(flutter_tag "$version")"
+    git -c advice.detachedHead=false clone --depth=1 --quiet --branch "$tag" \
+      "$FLUTTER_REPO" "$FLUTTER_DIR"
+
+    # Invalidate the cache.
+    rm -fr "$ROOT_DIR/bin/cache"
   fi
 
   # GIT_DIR and GIT_WORK_TREE are used in the git command.
@@ -68,8 +96,9 @@ function update_flutter() {
     >&2 echo "Updating Flutter SDK to pinned revision..."
     git reset --hard --quiet
     git clean -xdf --quiet
-    git fetch --depth=1 --quiet --tags "$FLUTTER_REPO" "$version"
-    git checkout --quiet FETCH_HEAD
+    tag="$(flutter_tag "$version")"
+    git fetch --depth=1 --quiet "$FLUTTER_REPO" "$version" "+refs/tags/$tag:refs/tags/$tag"
+    git checkout --quiet "$version"
 
     # Invalidate the cache.
     rm -fr "$ROOT_DIR/bin/cache"

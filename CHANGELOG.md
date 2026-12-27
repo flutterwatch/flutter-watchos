@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **The first run downloads less.** It fetched the tip of Flutter's default
+  branch and every Flutter release, 232 MB in all, to use one of them. It now
+  fetches the pinned release alone, 37 MB. An upgrade, too, fetches only the
+  release it moves to.
+
 ## 0.2.1
 
 flutter-watchos moves to Flutter 3.50.4 and Dart 3.14.4, with a new engine,
